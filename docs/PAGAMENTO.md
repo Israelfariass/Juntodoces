@@ -60,3 +60,9 @@ Documentação oficial usada:
 - Cartão online ainda não está no site. O caminho mais curto é o **Checkout Pro** (o cliente paga numa
   página do Mercado Pago e volta ao site); posso montar isso como próximo passo.
 - Pix vence em 30 minutos. Se vencer, hoje a loja precisa reenviar a chave pelo WhatsApp.
+
+## Pix direto no Nubank (sem gateway)
+
+Sem `MP_ACCESS_TOKEN`, o `create-order` gera um Pix Copia e Cola estático (`_shared/pixstatic.ts`) com a chave
+cadastrada no gestor (aba Loja → "Receber por Pix"). O valor e o número do pedido já vão no código.
+O Nubank não avisa o site quando o pagamento cai: a loja confere no app e toca em "Marcar pago" no pedido.

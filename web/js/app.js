@@ -265,7 +265,7 @@
     $('#s-total').textContent = brl(subtotal() + fee);
     var p = f.elements.pay.value;
     $('#trocoF').hidden = p !== 'dinheiro';
-    $('#payhint').textContent = p === 'pix' ? (api.mode === 'remote' ? 'Depois de fazer o pedido, mostramos o QR Code do Pix aqui na tela.' : 'Enviamos a chave Pix no seu WhatsApp assim que o pedido for confirmado.') :
+    $('#payhint').textContent = p === 'pix' ? (api.mode === 'remote' ? 'Depois de fazer o pedido, mostramos o QR Code e o Pix Copia e Cola aqui na tela.' : 'Enviamos a chave Pix no seu WhatsApp assim que o pedido for confirmado.') :
       p === 'cartao' ? 'A maquininha vai junto com o pedido.' : 'Informe o valor para levarmos o troco certo.';
     var btn = $('#co-btn'), why = '';
     if (!isOpen()) why = 'Loja fechada agora';
@@ -316,7 +316,7 @@
       (pix.qrBase64 ? '<img alt="QR Code do Pix" src="data:image/png;base64,' + esc(pix.qrBase64) + '">' : '') +
       '<code>' + esc(pix.copyPaste) + '</code>' +
       '<button type="button" class="btn sm" data-copy="' + esc(pix.copyPaste) + '">Copiar código Pix</button>' +
-      '<span class="hint">O código vale por 30 minutos. Abra o app do seu banco e use Pix Copia e Cola.</span></div>';
+      '<span class="hint">Abra o app do seu banco, escolha Pix Copia e Cola e pague o valor do pedido. A loja confere o pagamento e confirma o seu pedido.</span></div>';
   }
   function orderCard(o) {
     var d = new Date(o.createdAt);

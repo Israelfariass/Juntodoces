@@ -133,7 +133,7 @@
     var store = {
       name: s.loja_nome || 'Juntô Doces', whatsapp: s.loja_whatsapp || C.lojaWhatsapp || '', mode: s.loja_modo || 'aberta',
       hours: s.horarios || {}, fee: (s.taxa_entrega_cents || 0) / 100, min: (s.pedido_minimo_cents || 0) / 100,
-      etaMin: s.tempo_min || 30, etaMax: s.tempo_max || 45
+      etaMin: s.tempo_min || 30, etaMax: s.tempo_max || 45, pix: s.pix || { tipo: 'cnpj', chave: '', nome: '', cidade: '' }
     };
     var opts = {}; r.options.forEach(function (o) {
       (opts[o.group_id] = opts[o.group_id] || []).push({ id: o.id, name: o.name, price: o.price_cents / 100, active: o.active !== false });
@@ -313,6 +313,7 @@
           { key: 'horarios', value: s.hours }, { key: 'taxa_entrega_cents', value: Math.round(s.fee * 100) },
           { key: 'pedido_minimo_cents', value: Math.round(s.min * 100) }, { key: 'tempo_min', value: s.etaMin }, { key: 'tempo_max', value: s.etaMax }
         ];
+        if (s.pix) rows.push({ key: 'pix', value: s.pix });
         return restWrite('POST', 'settings?on_conflict=key', rows, token(), 'resolution=merge-duplicates,return=minimal');
       }
       var ov = localOv(); ov.settings = s; store.set('jd_local', ov); return Promise.resolve({});

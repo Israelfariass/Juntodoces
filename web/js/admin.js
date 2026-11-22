@@ -191,6 +191,12 @@
         '<div class="field"><label for="s-emin">Tempo mínimo (min)</label><input class="in-t" id="s-emin" name="etaMin" type="number" min="0" step="5" inputmode="numeric"></div>' +
         '<div class="field"><label for="s-emax">Tempo máximo (min)</label><input class="in-t" id="s-emax" name="etaMax" type="number" min="0" step="5" inputmode="numeric"></div>' +
         '</div></section>' +
+        '<section class="acard"><h3>Receber por Pix (Nubank)</h3><p class="hint">Use a chave Pix da conta Nubank PJ. O cliente paga com o valor já preenchido; confira no app do Nubank e toque em "Marcar pago" no pedido.</p><div class="fgrid">' +
+        '<div class="field"><label for="s-pt">Tipo da chave</label><select class="in-t" id="s-pt" name="pixTipo"><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="telefone">Celular</option><option value="aleatoria">Chave aleatória</option></select></div>' +
+        '<div class="field"><label for="s-pk">Chave Pix</label><input class="in-t" id="s-pk" name="pixChave" maxlength="80" autocomplete="off"></div>' +
+        '<div class="field"><label for="s-pn">Nome no Pix (até 25 letras)</label><input class="in-t" id="s-pn" name="pixNome" maxlength="25"></div>' +
+        '<div class="field"><label for="s-pc">Cidade (até 15 letras)</label><input class="in-t" id="s-pc" name="pixCidade" maxlength="15"></div>' +
+        '</div></section>' +
         '<section class="acard"><h3>Horários</h3><div class="hours">' +
         [1, 2, 3, 4, 5, 6, 0].map(function (d) {
           var h = (s.hours || {})[d];
@@ -201,6 +207,7 @@
       var f = $('#storeForm').elements;
       f.mode.value = s.mode; f.name.value = s.name; f.whatsapp.value = s.whatsapp;
       f.fee.value = s.fee; f.min.value = s.min; f.etaMin.value = s.etaMin; f.etaMax.value = s.etaMax;
+      var px = s.pix || {}; f.pixTipo.value = px.tipo || 'cnpj'; f.pixChave.value = px.chave || ''; f.pixNome.value = px.nome || 'Junto Doces'; f.pixCidade.value = px.cidade || 'Guaiba';
     }).catch(function (e) {
       if (e.status === 401 || e.status === 403) { staff.logout(); show(); return; }
       box.innerHTML = '<div class="card empty">' + esc(e.message) + '</div>';
@@ -212,7 +219,8 @@
     var s = {
       name: E.name.value.trim() || 'Juntô Doces', whatsapp: digits(E.whatsapp.value), mode: E.mode.value, hours: hours,
       fee: Math.max(0, +E.fee.value || 0), min: Math.max(0, +E.min.value || 0),
-      etaMin: Math.max(0, +E.etaMin.value || 0), etaMax: Math.max(0, +E.etaMax.value || 0)
+      etaMin: Math.max(0, +E.etaMin.value || 0), etaMax: Math.max(0, +E.etaMax.value || 0),
+      pix: { tipo: E.pixTipo.value, chave: E.pixChave.value.trim(), nome: E.pixNome.value.trim(), cidade: E.pixCidade.value.trim() }
     };
     staff.saveSettings(s).then(function () { toast('Alterações salvas'); loadStore(); })
       .catch(function (e) { toast(e.message || 'Não foi possível salvar.'); });

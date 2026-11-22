@@ -4,6 +4,7 @@
 import { cors, db, fail, json, onlyDigits } from "../_shared/common.ts";
 import { createPixOrder } from "../_shared/mercadopago.ts";
 import { publicOrder } from "../_shared/public.ts";
+import { buildStaticPix, qrBase64 } from "../_shared/pixstatic.ts";
 import { isStoreOpen } from "../_shared/store.ts";
 
 type InItem = { productId: string; qty: number; selections?: Record<string, string[]>; note?: string };
@@ -137,20 +138,24 @@ Deno.serve(async (req) => {
   }
   await db.from("order_events").insert({ order_id: order.id, status: "recebido" });
 
-  // --- Pix: gera a cobrança. Se falhar, o pedido continua e a loja envia a chave no WhatsApp.
+  // --- Pix: com Mercado Pago (se houver token) o pagamento é confirmado sozinho; senão usa o Pix
+  // direto na conta da loja (copia e cola estático), que a loja confirma e marca como pago no gestor.
   let pix: { copyPaste: string; qrBase64: string } | null = null;
   let pixError = false;
   if (pay === "pix") {
     try {
-      const payerEmail = Deno.env.get("MP_PAYER_EMAIL");
-      if (!payerEmail) throw new Error("MP_PAYER_EMAIL não configurado");
-      const charge = await createPixOrder({ code: order.code, totalCents: total, payerEmail });
-      await db.from("orders").update({
-        mp_order_id: charge.mpOrderId,
-        pix_copy_paste: charge.copyPaste,
-        pix_qr_base64: charge.qrBase64,
-      }).eq("id", order.id);
-      pix = { copyPaste: charge.copyPaste, qrBase64: charge.qrBase64 };
+      let copyPaste = "", qr = "", mpOrderId: string | null = null;
+      if (Deno.env.get("MP_ACCESS_TOKEN")) {
+        const payerEmail = Deno.env.get("MP_PAYER_EMAIL");
+        if (!payerEmail) throw new Error("MP_PAYER_EMAIL n\u00e3o configurado");
+        const charge = await createPixOrder({ code: order.code, totalCents: total, payerEmail });
+        copyPaste = charge.copyPaste; qr = charge.qrBase64; mpOrderId = charge.mpOrderId;
+      } else {
+        copyPaste = buildStaticPix(cfg.pix, total, order.code);
+        qr = await qrBase64(copyPaste);
+      }
+      await db.from("orders").update({ mp_order_id: mpOrderId, pix_copy_paste: copyPaste, pix_qr_base64: qr }).eq("id", order.id);
+      pix = { copyPaste, qrBase64: qr };
     } catch (err) {
       console.error("Pix falhou", err);
       pixError = true;
