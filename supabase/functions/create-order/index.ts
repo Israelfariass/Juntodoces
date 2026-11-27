@@ -48,7 +48,19 @@ Deno.serve(async (req) => {
   if (!isStoreOpen(String(cfg.loja_modo ?? "aberta"), cfg.horarios ?? null)) {
     return fail("A loja está fechada agora. Volte no horário de funcionamento.", 409);
   }
-  const feeCents = fulfillment === "entrega" ? Number(cfg.taxa_entrega_cents ?? 0) : 0;
+  // taxa de entrega: por bairro (settings.bairros = [{name, fee_cents}]); sem lista, vale a taxa única
+  let feeCents = 0;
+  if (fulfillment === "entrega") {
+    const bairros = Array.isArray(cfg.bairros) ? cfg.bairros as { name: string; fee_cents: number }[] : [];
+    if (bairros.length) {
+      const wanted = String(b.neighborhood ?? "").trim().toLowerCase();
+      const hit = bairros.find((x) => String(x.name).trim().toLowerCase() === wanted);
+      if (!hit) return fail("Escolha um bairro da lista de entrega.");
+      feeCents = Number(hit.fee_cents) || 0;
+    } else {
+      feeCents = Number(cfg.taxa_entrega_cents ?? 0);
+    }
+  }
   const minCents = Number(cfg.pedido_minimo_cents ?? 0);
 
   // --- produtos, grupos e opções usados no pedido

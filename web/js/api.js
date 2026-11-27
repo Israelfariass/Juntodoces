@@ -61,6 +61,15 @@
     return { open: false, label: 'Fechado no momento' };
   }
 
+  // Taxa de entrega por bairro (reais). Mesma lista do seed.sql; a loja edita pelo gestor.
+  var DEFAULT_BAIRROS = [['Jardim', 0], ['Bom Fim', 5], ['São Francisco', 5], ['Colina', 8], ['Parque 35', 8], ['Centro', 12], ['Cohab', 12], ['Santa Rita', 12], ['Engenho', 12], ['Alegria', 15], ['Flórida', 15], ['Vila Iolanda', 15], ['São Jorge', 15]];
+  function feeFor(st, bairro) {
+    if (!st.bairros || !st.bairros.length) return st.fee;
+    var n = String(bairro || '').trim().toLowerCase(), hit = null;
+    st.bairros.forEach(function (b) { if (b.name.toLowerCase() === n) hit = b; });
+    return hit ? hit.fee : null;
+  }
+
   /* ---------- cardápio de demonstração (igual ao seed.sql) ---------- */
   var ACOMP = ['Amendoim','Granola','Confete','Coco ralado','Leite em pó','Doce de leite','Paçoca','Cookies','Leite condensado','Creme de kinder','Creme de avelã','Creme de morango'];
   var ADIC = [['Stikadinho',300],['Nutella',500],['Ovomaltine',300],['Creme de leitinho',300]];
@@ -87,7 +96,7 @@
     var P = function (id, name, desc, price, groups, image) {
       return { id: id, name: name, desc: desc, price: ov.price[id] != null ? ov.price[id] : price, image: image || '', paused: !!ov.paused[id], active: true, groups: groups || [] };
     };
-    var st = { name: 'Juntô Doces', whatsapp: C.lojaWhatsapp || '', mode: 'aberta', hours: LOCAL_HOURS, fee: 5, min: 15, etaMin: 30, etaMax: 45 };
+    var st = { name: 'Juntô Doces', whatsapp: C.lojaWhatsapp || '', mode: 'aberta', hours: LOCAL_HOURS, fee: 5, min: 15, etaMin: 30, etaMax: 45, bairros: DEFAULT_BAIRROS.map(function (b) { return { name: b[0], fee: b[1] }; }) };
     Object.keys(ov.settings || {}).forEach(function (k) { st[k] = ov.settings[k]; });
     var cats = [{ id: 'acai', name: 'Açaí', products: [
       P('acai-330', 'Açaí 330 ml', 'Açaí cremoso com 3 acompanhamentos livres.', 18, [g.acomp, g.adic], 'assets/acai-330.jpg'),
@@ -133,7 +142,8 @@
     var store = {
       name: s.loja_nome || 'Juntô Doces', whatsapp: s.loja_whatsapp || C.lojaWhatsapp || '', mode: s.loja_modo || 'aberta',
       hours: s.horarios || {}, fee: (s.taxa_entrega_cents || 0) / 100, min: (s.pedido_minimo_cents || 0) / 100,
-      etaMin: s.tempo_min || 30, etaMax: s.tempo_max || 45, pix: s.pix || { tipo: 'cnpj', chave: '', nome: '', cidade: '' }
+      etaMin: s.tempo_min || 30, etaMax: s.tempo_max || 45,
+      bairros: (s.bairros || []).map(function (b) { return { name: b.name, fee: (b.fee_cents || 0) / 100 }; }), pix: s.pix || { tipo: 'cnpj', chave: '', nome: '', cidade: '' }
     };
     var opts = {}; r.options.forEach(function (o) {
       (opts[o.group_id] = opts[o.group_id] || []).push({ id: o.id, name: o.name, price: o.price_cents / 100, active: o.active !== false });
@@ -190,7 +200,7 @@
   api.createOrder = function (p) {
     if (remote) {
       var body = {
-        name: p.name, phone: p.phone, fulfillment: p.fulfillment, address: p.address, pay: p.pay, cashChangeFor: p.cashChangeFor, notes: p.notes,
+        name: p.name, phone: p.phone, fulfillment: p.fulfillment, address: p.address, pay: p.pay, cashChangeFor: p.cashChangeFor, notes: p.notes, neighborhood: p.neighborhood,
         items: p.items.map(function (i) { return { productId: i.productId, qty: i.qty, selections: i.selections, note: i.note }; })
       };
       return fn('create-order', body).then(function (r) {
@@ -205,7 +215,11 @@
     if (sub < c.store.min) return Promise.reject(httpError('O pedido mínimo é R$ ' + c.store.min.toFixed(2).replace('.', ',') + '.', 400));
     var list = store.get('jd_orders', []);
     var num = list.reduce(function (m, o) { return Math.max(m, o.num); }, 100) + 1;
-    var fee = p.fulfillment === 'entrega' ? c.store.fee : 0;
+    var fee = 0;
+    if (p.fulfillment === 'entrega') {
+      fee = feeFor(c.store, p.neighborhood);
+      if (fee == null) return Promise.reject(httpError('Escolha um bairro da lista de entrega.', 400));
+    }
     var o = {
       num: num, code: 'JD-' + num, createdAt: Date.now(), name: p.name, phone: p.phone, tipo: p.fulfillment,
       address: p.address || '', pay: p.pay, payStatus: 'pendente', troco: p.cashChangeFor || '', obs: p.notes || '',
@@ -314,11 +328,12 @@
           { key: 'pedido_minimo_cents', value: Math.round(s.min * 100) }, { key: 'tempo_min', value: s.etaMin }, { key: 'tempo_max', value: s.etaMax }
         ];
         if (s.pix) rows.push({ key: 'pix', value: s.pix });
+        if (s.bairros) rows.push({ key: 'bairros', value: s.bairros.map(function (b) { return { name: b.name, fee_cents: Math.round(b.fee * 100) }; }) });
         return restWrite('POST', 'settings?on_conflict=key', rows, token(), 'resolution=merge-duplicates,return=minimal');
       }
       var ov = localOv(); ov.settings = s; store.set('jd_local', ov); return Promise.resolve({});
     }
   };
 
-  window.JD = { api: api, store: store, openState: openState, unitPrice: unitPrice, describe: describe, DAYS: DAYS };
+  window.JD = { api: api, store: store, openState: openState, unitPrice: unitPrice, describe: describe, feeFor: feeFor, DAYS: DAYS };
 })();

@@ -186,11 +186,13 @@
         '<section class="acard"><h3>Dados e entrega</h3><div class="fgrid">' +
         '<div class="field"><label for="s-name">Nome da loja</label><input class="in-t" id="s-name" name="name" maxlength="60"></div>' +
         '<div class="field"><label for="s-wa">WhatsApp da loja (com DDD)</label><input class="in-t" id="s-wa" name="whatsapp" type="tel" inputmode="numeric"></div>' +
-        '<div class="field"><label for="s-fee">Taxa de entrega (R$)</label><input class="in-t" id="s-fee" name="fee" type="number" min="0" step="0.5" inputmode="decimal"></div>' +
+        '<div class="field"><label for="s-fee">Taxa única de entrega (R$), usada só sem lista de bairros</label><input class="in-t" id="s-fee" name="fee" type="number" min="0" step="0.5" inputmode="decimal"></div>' +
         '<div class="field"><label for="s-min">Pedido mínimo (R$)</label><input class="in-t" id="s-min" name="min" type="number" min="0" step="0.5" inputmode="decimal"></div>' +
         '<div class="field"><label for="s-emin">Tempo mínimo (min)</label><input class="in-t" id="s-emin" name="etaMin" type="number" min="0" step="5" inputmode="numeric"></div>' +
         '<div class="field"><label for="s-emax">Tempo máximo (min)</label><input class="in-t" id="s-emax" name="etaMax" type="number" min="0" step="5" inputmode="numeric"></div>' +
         '</div></section>' +
+        '<section class="acard"><h3>Taxa de entrega por bairro</h3><p class="hint">O cliente escolhe o bairro no pedido e a taxa muda sozinha. Bairro fora da lista não consegue pedir entrega. Use 0 para entrega grátis. Se a lista ficar vazia, vale a taxa única acima.</p>' +
+        '<div class="bairros" id="bairros"></div><button type="button" class="btn sm ghost" id="addBairro">+ Adicionar bairro</button></section>' +
         '<section class="acard"><h3>Receber por Pix (Nubank)</h3><p class="hint">Use a chave Pix da conta Nubank PJ. O cliente paga com o valor já preenchido; confira no app do Nubank e toque em "Marcar pago" no pedido.</p><div class="fgrid">' +
         '<div class="field"><label for="s-pt">Tipo da chave</label><select class="in-t" id="s-pt" name="pixTipo"><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="telefone">Celular</option><option value="aleatoria">Chave aleatória</option></select></div>' +
         '<div class="field"><label for="s-pk">Chave Pix</label><input class="in-t" id="s-pk" name="pixChave" maxlength="80" autocomplete="off"></div>' +
@@ -207,6 +209,16 @@
       var f = $('#storeForm').elements;
       f.mode.value = s.mode; f.name.value = s.name; f.whatsapp.value = s.whatsapp;
       f.fee.value = s.fee; f.min.value = s.min; f.etaMin.value = s.etaMin; f.etaMax.value = s.etaMax;
+      var bx = $('#bairros');
+      function brow(n, v) {
+        var d = document.createElement('div'); d.className = 'brow';
+        d.innerHTML = '<input class="in-t" name="bn" maxlength="40" placeholder="Bairro" aria-label="Nome do bairro"><input class="in-t" name="bf" type="number" min="0" step="0.5" inputmode="decimal" placeholder="R$" aria-label="Taxa em reais"><button type="button" class="btn sm ghost" data-rmb aria-label="Remover bairro">Remover</button>';
+        d.querySelector('[name=bn]').value = n || ''; d.querySelector('[name=bf]').value = v == null ? '' : v;
+        bx.appendChild(d);
+      }
+      (s.bairros || []).forEach(function (b) { brow(b.name, b.fee); });
+      $('#addBairro').onclick = function () { brow('', ''); var r = bx.querySelectorAll('[name=bn]'); r[r.length - 1].focus(); };
+      bx.onclick = function (e) { var b = e.target.closest('[data-rmb]'); if (b) b.parentNode.remove(); };
       var px = s.pix || {}; f.pixTipo.value = px.tipo || 'cnpj'; f.pixChave.value = px.chave || ''; f.pixNome.value = px.nome || 'Junto Doces'; f.pixCidade.value = px.cidade || 'Guaiba';
     }).catch(function (e) {
       if (e.status === 401 || e.status === 403) { staff.logout(); show(); return; }
@@ -220,6 +232,9 @@
       name: E.name.value.trim() || 'Juntô Doces', whatsapp: digits(E.whatsapp.value), mode: E.mode.value, hours: hours,
       fee: Math.max(0, +E.fee.value || 0), min: Math.max(0, +E.min.value || 0),
       etaMin: Math.max(0, +E.etaMin.value || 0), etaMax: Math.max(0, +E.etaMax.value || 0),
+      bairros: Array.prototype.map.call(f.querySelectorAll('.brow'), function (r) {
+        return { name: r.querySelector('[name=bn]').value.trim(), fee: Math.max(0, +r.querySelector('[name=bf]').value || 0) };
+      }).filter(function (b) { return b.name; }),
       pix: { tipo: E.pixTipo.value, chave: E.pixChave.value.trim(), nome: E.pixNome.value.trim(), cidade: E.pixCidade.value.trim() }
     };
     staff.saveSettings(s).then(function () { toast('Alterações salvas'); loadStore(); })

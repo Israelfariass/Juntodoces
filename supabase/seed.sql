@@ -12,7 +12,8 @@ insert into public.settings (key, value) values
   ('taxa_entrega_cents',  '500'),
   ('pedido_minimo_cents', '1500'),
   ('tempo_min',           '30'),
-  ('tempo_max',           '45')
+  ('tempo_max',           '45'),
+  ('bairros',             '[{"name":"Jardim","fee_cents":0},{"name":"Bom Fim","fee_cents":500},{"name":"São Francisco","fee_cents":500},{"name":"Colina","fee_cents":800},{"name":"Parque 35","fee_cents":800},{"name":"Centro","fee_cents":1200},{"name":"Cohab","fee_cents":1200},{"name":"Santa Rita","fee_cents":1200},{"name":"Engenho","fee_cents":1200},{"name":"Alegria","fee_cents":1500},{"name":"Flórida","fee_cents":1500},{"name":"Vila Iolanda","fee_cents":1500},{"name":"São Jorge","fee_cents":1500}]')
 on conflict (key) do update set value = excluded.value;
 
 -- Categorias ---------------------------------------------------------------------

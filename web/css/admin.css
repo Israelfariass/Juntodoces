@@ -71,3 +71,8 @@ body.admin{padding-block:0}
 .gsel{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:6px;margin:0}
 .gsel legend{font-weight:700;font-size:14px;padding:0 6px}
 .chk{display:flex;gap:8px;align-items:center;min-height:36px;font-size:14px}
+
+.bairros{display:grid;gap:8px;margin:10px 0}
+.brow{display:grid;grid-template-columns:1fr 96px auto;gap:8px;align-items:center}
+.brow .in-t{min-height:42px;padding:0 10px}
+@media (max-width:520px){.brow{grid-template-columns:1fr 80px}.brow button{grid-column:1/-1}}

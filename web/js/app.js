@@ -75,7 +75,7 @@
       '<div class="cover">' + whisk + '<a class="mylink" href="#acompanhar">Acompanhar pedido</a></div>' +
       '<div class="shead"><div class="logo"><img src="assets/perfil.jpg" alt="Logo da Juntô Doces"></div><div class="stitle"><h1>' + esc(st.name) + '</h1><p>Feito com amor</p>' +
       '<span class="status ' + (os.open ? 'on' : 'off') + '">' + esc(os.label) + '</span></div></div>' +
-      '<ul class="info"><li>Entrega<b>' + st.etaMin + ' a ' + st.etaMax + ' min</b></li><li>Taxa de entrega<b>' + (st.fee ? brl(st.fee) : 'Grátis') + '</b></li>' +
+      '<ul class="info"><li>Entrega<b>' + st.etaMin + ' a ' + st.etaMax + ' min</b></li><li>Taxa de entrega<b>' + (hasBairros(st) ? 'Por bairro' : st.fee ? brl(st.fee) : 'Grátis') + '</b></li>' +
       (st.min ? '<li>Pedido mínimo<b>' + brl(st.min) + '</b></li>' : '') + '</ul>' +
       (os.open ? '' : '<div class="closed" role="status">Estamos fechados agora. Você pode ver o cardápio e voltar no horário de funcionamento.</div>') +
       '<section class="brand-spot" aria-label="Conheça a Juntô Doces"><img src="assets/identidade-visual.jpg" alt="Identidade visual da Juntô Doces e seus produtos" fetchpriority="high">' +
@@ -233,10 +233,10 @@
           '<div class="field"><label for="f-phone">WhatsApp com DDD</label><input class="in-t" id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(51) 99999-9999" value="' + esc(fmtPhone(lastPhone)) + '"><p class="hint">Use esse mesmo número para acompanhar o pedido no site.</p><p class="err" id="e-phone" hidden>Confira o número: DDD + 9 dígitos.</p></div>' +
         '</div>' +
         '<div class="card stack"><h3>Como você quer receber</h3>' +
-          '<div class="seg"><label class="opt"><input type="radio" name="tipo" value="entrega" checked><span class="face"><b>Entrega</b><span>' + (st.fee ? '+ ' + brl(st.fee) : 'grátis') + '</span></span></label><label class="opt"><input type="radio" name="tipo" value="retirada"><span class="face"><b>Retirar na loja</b><span>sem taxa</span></span></label></div>' +
+          '<div class="seg"><label class="opt"><input type="radio" name="tipo" value="entrega" checked><span class="face"><b>Entrega</b><span>' + (hasBairros(st) ? 'taxa por bairro' : st.fee ? '+ ' + brl(st.fee) : 'grátis') + '</span></span></label><label class="opt"><input type="radio" name="tipo" value="retirada"><span class="face"><b>Retirar na loja</b><span>sem taxa</span></span></label></div>' +
           '<div class="stack" id="addr">' +
             '<div class="field"><label for="f-rua">Rua e número</label><input class="in-t" id="f-rua" name="rua" autocomplete="street-address" maxlength="120"><p class="err" id="e-rua" hidden>Informe a rua e o número.</p></div>' +
-            '<div class="two"><div class="field"><label for="f-bairro">Bairro</label><input class="in-t" id="f-bairro" name="bairro" maxlength="60"><p class="err" id="e-bairro" hidden>Informe o bairro.</p></div><div class="field"><label for="f-comp">Complemento</label><input class="in-t" id="f-comp" name="comp" maxlength="60" placeholder="Opcional"></div></div>' +
+            '<div class="two"><div class="field"><label for="f-bairro">Bairro</label>' + (hasBairros(st) ? '<select class="in-t" id="f-bairro" name="bairro"><option value="">Escolha o bairro</option>' + st.bairros.map(function (b) { return '<option value="' + esc(b.name) + '">' + esc(b.name) + ' · ' + (b.fee ? brl(b.fee) : 'Grátis') + '</option>'; }).join('') + '</select>' : '<input class="in-t" id="f-bairro" name="bairro" maxlength="60">') + '<p class="err" id="e-bairro" hidden>' + (hasBairros(st) ? 'Escolha o bairro.' : 'Informe o bairro.') + '</p></div><div class="field"><label for="f-comp">Complemento</label><input class="in-t" id="f-comp" name="comp" maxlength="60" placeholder="Opcional"></div></div>' +
           '</div>' +
         '</div>' +
         '<div class="card stack"><h3>Pagamento</h3>' +
@@ -260,8 +260,14 @@
     var f = $('#co'); if (!f) return;
     var st = catalog.store, ent = f.elements.tipo.value === 'entrega';
     $('#addr').hidden = !ent;
-    var fee = ent ? st.fee : 0;
-    $('#s-fee').textContent = ent ? (fee ? brl(fee) : 'Grátis') : 'Grátis';
+    var fee = 0, feeTxt = 'Grátis';
+    if (ent) {
+      if (hasBairros(st)) {
+        var bf = JD.feeFor(st, f.elements.bairro.value);
+        if (bf == null) feeTxt = 'Escolha o bairro'; else { fee = bf; feeTxt = fee ? brl(fee) : 'Grátis'; }
+      } else { fee = st.fee; feeTxt = fee ? brl(fee) : 'Grátis'; }
+    }
+    $('#s-fee').textContent = feeTxt;
     $('#s-total').textContent = brl(subtotal() + fee);
     var p = f.elements.pay.value;
     $('#trocoF').hidden = p !== 'dinheiro';
@@ -285,7 +291,7 @@
     var payload = {
       name: name, phone: ph, fulfillment: E.tipo.value,
       address: ent ? (E.rua.value.trim() + ' · ' + E.bairro.value.trim() + (E.comp.value.trim() ? ' · ' + E.comp.value.trim() : '')) : '',
-      pay: E.pay.value, cashChangeFor: E.pay.value === 'dinheiro' ? E.troco.value.trim() : '', notes: E.obs.value.trim(),
+      neighborhood: ent ? E.bairro.value.trim() : '', pay: E.pay.value, cashChangeFor: E.pay.value === 'dinheiro' ? E.troco.value.trim() : '', notes: E.obs.value.trim(),
       items: cart.map(function (i) { return { productId: i.productId, name: i.name, detail: i.detail, price: i.price, qty: i.qty, selections: i.selections, note: i.note }; })
     };
     api.createOrder(payload).then(function (res) {
@@ -311,6 +317,7 @@
     }).join('') + '</ol>';
   }
   var PIXT = { cnpj: 'CNPJ', cpf: 'CPF', email: 'e-mail', telefone: 'celular', aleatoria: 'chave aleatória' };
+  function hasBairros(st) { return !!(st.bairros && st.bairros.length); }
   function pixKey() { var k = catalog && catalog.store && catalog.store.pix; return k && k.chave ? k : null; }
   function pixLine() { var k = pixKey(); return k ? '\nPix para ' + (PIXT[k.tipo] || 'chave') + ' ' + k.chave + ' (' + (k.nome || '') + '). Já faço o pagamento e envio o comprovante aqui.' : ''; }
   function pixBox(pix) {
