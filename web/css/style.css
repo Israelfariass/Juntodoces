@@ -218,3 +218,13 @@ footer{margin-top:36px;padding:24px 0 calc(8px + var(--badge-gap));text-align:ce
 footer .tag{color:var(--brand);font-size:26px}
 footer small{display:block;margin-top:10px}
 footer a{color:var(--soft)}
+
+/* lista de bairros do checkout */
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.bchip{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;min-height:48px}
+.bchip span{font-weight:700;font-size:15px;line-height:1.15}
+.bchip b{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bchip[aria-pressed="true"]{border-color:var(--brand);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--brand)}
+.bchip[aria-pressed="true"] b{color:var(--brand)}
+.bchip:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px}
+@media (max-width:340px){.blist{grid-template-columns:1fr}}

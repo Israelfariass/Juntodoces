@@ -235,8 +235,10 @@
         '<div class="card stack"><h3>Como você quer receber</h3>' +
           '<div class="seg"><label class="opt"><input type="radio" name="tipo" value="entrega" checked><span class="face"><b>Entrega</b><span>' + (hasBairros(st) ? 'taxa por bairro' : st.fee ? '+ ' + brl(st.fee) : 'grátis') + '</span></span></label><label class="opt"><input type="radio" name="tipo" value="retirada"><span class="face"><b>Retirar na loja</b><span>sem taxa</span></span></label></div>' +
           '<div class="stack" id="addr">' +
+            (hasBairros(st) ? '<div class="field" id="bairroBox"><label id="bl">Escolha o seu bairro</label><input type="hidden" name="bairro" value=""><div class="blist" role="group" aria-labelledby="bl">' + st.bairros.map(function (b) { return '<button type="button" class="bchip" data-b="' + esc(b.name) + '" aria-pressed="false"><span>' + esc(b.name) + '</span><b>' + (b.fee ? brl(b.fee) : 'Grátis') + '</b></button>'; }).join('') + '</div><p class="err" id="e-bairro" hidden>Escolha o bairro.</p></div>' : '') +
             '<div class="field"><label for="f-rua">Rua e número</label><input class="in-t" id="f-rua" name="rua" autocomplete="street-address" maxlength="120"><p class="err" id="e-rua" hidden>Informe a rua e o número.</p></div>' +
-            '<div class="two"><div class="field"><label for="f-bairro">Bairro</label>' + (hasBairros(st) ? '<select class="in-t" id="f-bairro" name="bairro"><option value="">Escolha o bairro</option>' + st.bairros.map(function (b) { return '<option value="' + esc(b.name) + '">' + esc(b.name) + ' · ' + (b.fee ? brl(b.fee) : 'Grátis') + '</option>'; }).join('') + '</select>' : '<input class="in-t" id="f-bairro" name="bairro" maxlength="60">') + '<p class="err" id="e-bairro" hidden>' + (hasBairros(st) ? 'Escolha o bairro.' : 'Informe o bairro.') + '</p></div><div class="field"><label for="f-comp">Complemento</label><input class="in-t" id="f-comp" name="comp" maxlength="60" placeholder="Opcional"></div></div>' +
+            (hasBairros(st) ? '' : '<div class="field"><label for="f-bairro">Bairro</label><input class="in-t" id="f-bairro" name="bairro" maxlength="60"><p class="err" id="e-bairro" hidden>Informe o bairro.</p></div>') +
+            '<div class="field"><label for="f-comp">Complemento</label><input class="in-t" id="f-comp" name="comp" maxlength="60" placeholder="Opcional"></div>' +
           '</div>' +
         '</div>' +
         '<div class="card stack"><h3>Pagamento</h3>' +
@@ -285,7 +287,7 @@
     var bad = { name: !name, phone: !(ph.length === 10 || ph.length === 11), rua: ent && !E.rua.value.trim(), bairro: ent && !E.bairro.value.trim() };
     var first = null;
     Object.keys(bad).forEach(function (k) { var e = $('#e-' + k); if (e) e.hidden = !bad[k]; if (bad[k] && !first) first = E[k]; });
-    if (first) { first.focus(); return; }
+    if (first) { if (first.type === 'hidden') { var bb = $('#bairroBox'); if (bb && bb.scrollIntoView) bb.scrollIntoView({ block: 'center' }); } else first.focus(); return; }
     $('#co-err').hidden = true;
     var btn = $('#co-btn'); btn.disabled = true; btn.textContent = 'Enviando pedido…';
     var payload = {
@@ -387,6 +389,12 @@
     if (t.hasAttribute('data-mclose')) { closeModal(); return; }
     if (t.dataset.mq) { M.qty = Math.min(20, Math.max(1, M.qty + +t.dataset.mq)); refreshModal(); return; }
     if (t.id === 'madd') { addFromModal(); return; }
+    if (t.dataset.b != null && t.classList.contains('bchip')) {
+      var cf = $('#co'); cf.elements.bairro.value = t.dataset.b;
+      $$('.bchip', cf).forEach(function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
+      var eb = $('#e-bairro'); if (eb) eb.hidden = true;
+      updateCheckout(); return;
+    }
     if (t.id === 'openBag') { openSheet(); return; }
     if (t.hasAttribute('data-close')) { closeSheet(); return; }
     if (t.dataset.q) {
