@@ -75,7 +75,7 @@ insert into public.products (id, category_id, name, description, price_cents, im
   ('acai-440', 'acai', 'Açaí 440 ml', 'Açaí cremoso com 3 acompanhamentos livres.', 2000, 'assets/acai-440.jpg', 2),
   ('acai-550', 'acai', 'Açaí 550 ml', 'Açaí cremoso com 3 acompanhamentos livres.', 2400, 'assets/acai-550.jpg', 3),
   ('barca-p', 'acai', 'Barca P', 'Barca de açaí com 5 acompanhamentos grátis.', 4200, null, 5),
-  ('combo-abertura', 'acai', 'Combo Promo de Abertura', 'Dois copos de 440 ml. Diga os acompanhamentos de cada copo nas observações.', 3400, null, 6)
+  ('combo-abertura', 'acai', 'Promoção: 2 copos de 500 ml', 'Dois copos de 500 ml por um preço especial. Diga os acompanhamentos de cada copo nas observações.', 4200, 'assets/promo-2-copos.jpg', 6)
 on conflict (id) do update set category_id = excluded.category_id, name = excluded.name,
   description = excluded.description, price_cents = excluded.price_cents, image_url = excluded.image_url, sort = excluded.sort;
 
