@@ -27,6 +27,7 @@ on conflict (id) do update set name = excluded.name, sort = excluded.sort;
 insert into public.option_groups (id, title, min_select, max_select, free_select) values
   ('g-acomp',       'Acompanhamentos (escolha até 3, grátis)',        0, 3, 3),
   ('g-acomp-barca', 'Acompanhamentos da barca (escolha até 5, grátis)', 0, 5, 5),
+  ('g-acomp-promo', 'Acompanhamentos dos 2 copos (3 por copo, 6 no total, grátis)', 0, 6, 6),
   ('g-adicional',   'Adicionais pagos',                                0, 4, 0)
 on conflict (id) do update set title = excluded.title, min_select = excluded.min_select,
   max_select = excluded.max_select, free_select = excluded.free_select;
@@ -56,6 +57,18 @@ insert into public.options (id, group_id, name, price_cents, sort) values
   ('ob-kinder', 'g-acomp-barca', 'Creme de kinder', 0, 10),
   ('ob-avela', 'g-acomp-barca', 'Creme de avelã', 0, 11),
   ('ob-cremmorango', 'g-acomp-barca', 'Creme de morango', 0, 12),
+  ('op-amendoim', 'g-acomp-promo', 'Amendoim', 0, 1),
+  ('op-granola', 'g-acomp-promo', 'Granola', 0, 2),
+  ('op-confete', 'g-acomp-promo', 'Confete', 0, 3),
+  ('op-coco', 'g-acomp-promo', 'Coco ralado', 0, 4),
+  ('op-leiteempo', 'g-acomp-promo', 'Leite em pó', 0, 5),
+  ('op-docedeleite', 'g-acomp-promo', 'Doce de leite', 0, 6),
+  ('op-pacoca', 'g-acomp-promo', 'Paçoca', 0, 7),
+  ('op-cookies', 'g-acomp-promo', 'Cookies', 0, 8),
+  ('op-leitecond', 'g-acomp-promo', 'Leite condensado', 0, 9),
+  ('op-kinder', 'g-acomp-promo', 'Creme de kinder', 0, 10),
+  ('op-avela', 'g-acomp-promo', 'Creme de avelã', 0, 11),
+  ('op-cremmorango', 'g-acomp-promo', 'Creme de morango', 0, 12),
   ('o-ad-stikadinho', 'g-adicional', 'Stikadinho', 300, 1),
   ('o-ad-nutella', 'g-adicional', 'Nutella', 500, 2),
   ('o-ad-ovomaltine', 'g-adicional', 'Ovomaltine', 300, 3),
@@ -75,7 +88,7 @@ insert into public.products (id, category_id, name, description, price_cents, im
   ('acai-440', 'acai', 'Açaí 440 ml', 'Açaí cremoso com 3 acompanhamentos livres.', 2000, 'assets/acai-440.jpg', 2),
   ('acai-550', 'acai', 'Açaí 550 ml', 'Açaí cremoso com 3 acompanhamentos livres.', 2400, 'assets/acai-550.jpg', 3),
   ('barca-p', 'acai', 'Barca P', 'Barca de açaí com 5 acompanhamentos grátis.', 4200, null, 5),
-  ('combo-abertura', 'acai', 'Promoção: 2 copos de 500 ml', 'Dois copos de 500 ml por um preço especial. Diga os acompanhamentos de cada copo nas observações.', 4200, 'assets/promo-2-copos.jpg', 6)
+  ('combo-abertura', 'acai', 'Promoção: 2 copos de 500 ml', 'Dois copos de 500 ml por um preço especial. Escolha até 6 acompanhamentos grátis (3 para cada copo).', 4200, 'assets/promo-2-copos.jpg', 6)
 on conflict (id) do update set category_id = excluded.category_id, name = excluded.name,
   description = excluded.description, price_cents = excluded.price_cents, image_url = excluded.image_url, sort = excluded.sort;
 
@@ -83,5 +96,6 @@ insert into public.product_groups (product_id, group_id, sort) values
   ('acai-330', 'g-acomp', 1), ('acai-330', 'g-adicional', 2),
   ('acai-440', 'g-acomp', 1), ('acai-440', 'g-adicional', 2),
   ('acai-550', 'g-acomp', 1), ('acai-550', 'g-adicional', 2),
-  ('barca-p', 'g-acomp-barca', 1), ('barca-p', 'g-adicional', 2)
+  ('barca-p', 'g-acomp-barca', 1), ('barca-p', 'g-adicional', 2),
+  ('combo-abertura', 'g-acomp-promo', 1), ('combo-abertura', 'g-adicional', 2)
 on conflict do nothing;

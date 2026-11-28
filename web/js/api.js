@@ -78,6 +78,7 @@
     return {
       acomp: { id: 'g-acomp', title: 'Acompanhamentos (escolha até 3, grátis)', min: 0, max: 3, free: 3, options: free('o-') },
       barca: { id: 'g-acomp-barca', title: 'Acompanhamentos da barca (escolha até 5, grátis)', min: 0, max: 5, free: 5, options: free('ob-') },
+      promo: { id: 'g-acomp-promo', title: 'Acompanhamentos dos 2 copos (3 por copo, 6 no total, grátis)', min: 0, max: 6, free: 6, options: free('op-') },
       adic: { id: 'g-adicional', title: 'Adicionais pagos', min: 0, max: 4, free: 0,
         options: ADIC.map(function (a, i) { return { id: 'o-ad-' + i, name: a[0], price: a[1] / 100, active: true }; }) }
     };
@@ -103,7 +104,7 @@
       P('acai-440', 'Açaí 440 ml', 'Açaí cremoso com 3 acompanhamentos livres.', 20, [g.acomp, g.adic], 'assets/acai-440.jpg'),
       P('acai-550', 'Açaí 550 ml', 'Açaí cremoso com 3 acompanhamentos livres.', 24, [g.acomp, g.adic], 'assets/acai-550.jpg'),
       P('barca-p', 'Barca P', 'Barca de açaí com 5 acompanhamentos grátis.', 42, [g.barca, g.adic]),
-      P('combo-abertura', 'Promoção: 2 copos de 500 ml', 'Dois copos de 500 ml por um preço especial. Diga os acompanhamentos de cada copo nas observações.', 42, [], 'assets/promo-2-copos.jpg')] }];
+      P('combo-abertura', 'Promoção: 2 copos de 500 ml', 'Dois copos de 500 ml por um preço especial. Escolha até 6 acompanhamentos grátis (3 para cada copo).', 42, [g.promo, g.adic], 'assets/promo-2-copos.jpg')] }];
     ov.cats.forEach(function (c) { cats.push({ id: c.id, name: c.name, products: [] }); });
     var byCat = {}; cats.forEach(function (c) { byCat[c.id] = c; });
     ov.prods.forEach(function (p) {
