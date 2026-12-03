@@ -71,7 +71,7 @@
   }
 
   /* ---------- cardápio de demonstração (igual ao seed.sql) ---------- */
-  var ACOMP = ['Amendoim','Granola','Confete','Coco ralado','Leite em pó','Doce de leite','Paçoca','Cookies','Leite condensado','Creme de kinder','Creme de avelã','Creme de morango','Creme de leitinho'];
+  var ACOMP = ['Amendoim','Granola','Confete','Coco ralado','Leite em pó','Doce de leite','Paçoca','Cookies','Leite condensado','Creme de kinder','Creme de avelã','Creme de morango','Creme de leite ninho'];
   var ADIC = [['Stikadinho',300],['Nutella',500],['Ovomaltine',300]];
   function localGroups() {
     var free = function (pre) { return ACOMP.map(function (n, i) { return { id: pre + i, name: n, price: 0, active: true }; }); };

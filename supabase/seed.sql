@@ -69,16 +69,16 @@ insert into public.options (id, group_id, name, price_cents, sort) values
   ('op-kinder', 'g-acomp-promo', 'Creme de kinder', 0, 10),
   ('op-avela', 'g-acomp-promo', 'Creme de avelã', 0, 11),
   ('op-cremmorango', 'g-acomp-promo', 'Creme de morango', 0, 12),
-  ('o-leitinho', 'g-acomp', 'Creme de leitinho', 0, 13),
-  ('ob-leitinho', 'g-acomp-barca', 'Creme de leitinho', 0, 13),
-  ('op-leitinho', 'g-acomp-promo', 'Creme de leitinho', 0, 13),
+  ('o-leitinho', 'g-acomp', 'Creme de leite ninho', 0, 13),
+  ('ob-leitinho', 'g-acomp-barca', 'Creme de leite ninho', 0, 13),
+  ('op-leitinho', 'g-acomp-promo', 'Creme de leite ninho', 0, 13),
   ('o-ad-stikadinho', 'g-adicional', 'Stikadinho', 300, 1),
   ('o-ad-nutella', 'g-adicional', 'Nutella', 500, 2),
   ('o-ad-ovomaltine', 'g-adicional', 'Ovomaltine', 300, 3)
 on conflict (id) do update set group_id = excluded.group_id, name = excluded.name,
   price_cents = excluded.price_cents, sort = excluded.sort;
 
--- remove opções de versões anteriores do cardápio (Nutella agora é adicional pago; Creme de leitinho é acompanhamento grátis)
+-- remove opções de versões anteriores do cardápio (Nutella agora é adicional pago; Creme de leite ninho é acompanhamento grátis)
 delete from public.options where group_id = 'g-acomp' and id not in ('o-amendoim', 'o-granola', 'o-confete', 'o-coco', 'o-leiteempo', 'o-docedeleite', 'o-pacoca', 'o-cookies', 'o-leitecond', 'o-kinder', 'o-avela', 'o-cremmorango', 'o-leitinho');
 
 -- Produtos -----------------------------------------------------------------------
