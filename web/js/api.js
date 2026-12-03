@@ -71,15 +71,15 @@
   }
 
   /* ---------- cardápio de demonstração (igual ao seed.sql) ---------- */
-  var ACOMP = ['Amendoim','Granola','Confete','Coco ralado','Leite em pó','Doce de leite','Paçoca','Cookies','Leite condensado','Creme de kinder','Creme de avelã','Creme de morango'];
-  var ADIC = [['Stikadinho',300],['Nutella',500],['Ovomaltine',300],['Creme de leitinho',300]];
+  var ACOMP = ['Amendoim','Granola','Confete','Coco ralado','Leite em pó','Doce de leite','Paçoca','Cookies','Leite condensado','Creme de kinder','Creme de avelã','Creme de morango','Creme de leitinho'];
+  var ADIC = [['Stikadinho',300],['Nutella',500],['Ovomaltine',300]];
   function localGroups() {
     var free = function (pre) { return ACOMP.map(function (n, i) { return { id: pre + i, name: n, price: 0, active: true }; }); };
     return {
       acomp: { id: 'g-acomp', title: 'Acompanhamentos (escolha até 3, grátis)', min: 0, max: 3, free: 3, options: free('o-') },
       barca: { id: 'g-acomp-barca', title: 'Acompanhamentos da barca (escolha até 5, grátis)', min: 0, max: 5, free: 5, options: free('ob-') },
       promo: { id: 'g-acomp-promo', title: 'Acompanhamentos dos 2 copos (3 por copo, 6 no total, grátis)', min: 0, max: 6, free: 6, options: free('op-') },
-      adic: { id: 'g-adicional', title: 'Adicionais pagos', min: 0, max: 4, free: 0,
+      adic: { id: 'g-adicional', title: 'Adicionais pagos', min: 0, max: 3, free: 0,
         options: ADIC.map(function (a, i) { return { id: 'o-ad-' + i, name: a[0], price: a[1] / 100, active: true }; }) }
     };
   }

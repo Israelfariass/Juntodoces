@@ -28,7 +28,7 @@ insert into public.option_groups (id, title, min_select, max_select, free_select
   ('g-acomp',       'Acompanhamentos (escolha até 3, grátis)',        0, 3, 3),
   ('g-acomp-barca', 'Acompanhamentos da barca (escolha até 5, grátis)', 0, 5, 5),
   ('g-acomp-promo', 'Acompanhamentos dos 2 copos (3 por copo, 6 no total, grátis)', 0, 6, 6),
-  ('g-adicional',   'Adicionais pagos',                                0, 4, 0)
+  ('g-adicional',   'Adicionais pagos',                                0, 3, 0)
 on conflict (id) do update set title = excluded.title, min_select = excluded.min_select,
   max_select = excluded.max_select, free_select = excluded.free_select;
 
@@ -69,15 +69,17 @@ insert into public.options (id, group_id, name, price_cents, sort) values
   ('op-kinder', 'g-acomp-promo', 'Creme de kinder', 0, 10),
   ('op-avela', 'g-acomp-promo', 'Creme de avelã', 0, 11),
   ('op-cremmorango', 'g-acomp-promo', 'Creme de morango', 0, 12),
+  ('o-leitinho', 'g-acomp', 'Creme de leitinho', 0, 13),
+  ('ob-leitinho', 'g-acomp-barca', 'Creme de leitinho', 0, 13),
+  ('op-leitinho', 'g-acomp-promo', 'Creme de leitinho', 0, 13),
   ('o-ad-stikadinho', 'g-adicional', 'Stikadinho', 300, 1),
   ('o-ad-nutella', 'g-adicional', 'Nutella', 500, 2),
-  ('o-ad-ovomaltine', 'g-adicional', 'Ovomaltine', 300, 3),
-  ('o-ad-leitinho', 'g-adicional', 'Creme de leitinho', 300, 4)
+  ('o-ad-ovomaltine', 'g-adicional', 'Ovomaltine', 300, 3)
 on conflict (id) do update set group_id = excluded.group_id, name = excluded.name,
   price_cents = excluded.price_cents, sort = excluded.sort;
 
--- remove opções de versões anteriores do cardápio (Nutella e Creme de leitinho agora são adicionais pagos)
-delete from public.options where group_id = 'g-acomp' and id not in ('o-amendoim', 'o-granola', 'o-confete', 'o-coco', 'o-leiteempo', 'o-docedeleite', 'o-pacoca', 'o-cookies', 'o-leitecond', 'o-kinder', 'o-avela', 'o-cremmorango');
+-- remove opções de versões anteriores do cardápio (Nutella agora é adicional pago; Creme de leitinho é acompanhamento grátis)
+delete from public.options where group_id = 'g-acomp' and id not in ('o-amendoim', 'o-granola', 'o-confete', 'o-coco', 'o-leiteempo', 'o-docedeleite', 'o-pacoca', 'o-cookies', 'o-leitecond', 'o-kinder', 'o-avela', 'o-cremmorango', 'o-leitinho');
 
 -- Produtos -----------------------------------------------------------------------
 -- remove os tamanhos antigos (300/400/500/700 ml)
